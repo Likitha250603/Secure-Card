@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SecureCard - Transactions</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1d4ed8; --success: #10b981; --danger: #ef4444;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-600: #4b5563; --gray-800: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      min-height: 100vh; color: var(--gray-800);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+    header {
+      background: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+    .logo-text { font-size: 1.5rem; font-weight: 700; color: var(--gray-800); }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-link {
+      text-decoration: none; color: var(--gray-600); font-weight: 500;
+      padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s ease;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--gray-100); color: var(--primary); }
+    .card {
+      background: white; border-radius: 16px; padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 2rem;
+    }
+    h2 { margin-bottom: 1.5rem; color: var(--gray-800); font-size: 1.5rem; }
+    .transaction-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .transaction-table th, .transaction-table td {
+      padding: 1rem; text-align: left; border-bottom: 1px solid var(--gray-200);
+    }
+    .transaction-table th { background: var(--gray-50); font-weight: 600; }
+    .status-badge {
+      padding: 0.25rem 0.75rem; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .status-fraud { background: #fee2e2; color: var(--danger); }
+    .status-legit { background: #d1fae5; color: var(--success); }
+    .btn {
+        padding: 0.5rem 1rem; border: 1px solid var(--gray-300); background-color: white;
+        border-radius: 6px; cursor: pointer; transition: all 0.2s; font-weight: 500;
+    }
+    .btn:hover { background-color: var(--gray-100); border-color: var(--gray-400); }    
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+    .pagination a {
+      text-decoration: none;
+      color: var(--primary);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--gray-200);
+      transition: background-color 0.2s;
+    }
+    .pagination a:hover {
+      background-color: var(--gray-100);
+    }
+    .pagination .active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <img src="{{ url_for('static', filename='image.jpg') }}" alt="SecureCard Logo" class="logo-icon" />
+        <div class="logo-text">SecureCard</div>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Dashboard</a>
+        <a href="/transactions" class="nav-link active">Transactions</a>
+        <a href="/reports" class="nav-link">Reports</a>
+        <a href="/login" class="nav-link">Login</a>
+        
+      </nav>
+    </header>
+
+
+    <div class="card">
+      <h2>Transaction Management</h2>
+
+
+      <div class="table-responsive">
+        <table class="transaction-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for txn in pagination.items %}
+            <tr>
+              <td>TRX-00{{ txn.id }}</td>
+              <td>₹{{ "%.2f"|format(txn.amount) }}</td>
+              <td>{{ txn.transaction_type }}</td>
+              <td>{{ txn.location }}</td>
+              <td>{{ txn.timestamp.strftime('%Y-%m-%d') }}</td>
+              <td>{{ txn.timestamp.strftime('%H:%M') }}</td>
+             <td>
+                {% if txn.status == 'Fraudulent' %}
+                  <span class="status-badge status-fraud">Fraudulent</span>
+                {% else %}
+                  <span class="status-badge status-legit">Legitimate</span>
+                {% endif %}
+              </td>    
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem;">No transactions found.</td>
+            </tr>
+            {% endfor %} 
+          </tbody>
+        </table>
+      </div>
+
+
+      <!-- Pagination Controls -->
+      <div class="pagination">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('transactions', page=pagination.prev_num) }}">&laquo; Previous</a>
+        {% endif %}
+
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page_num %}
+            {% if pagination.page == page_num %}
+              <a href="#" class="active">{{ page_num }}</a>
+            {% else %}
+              <a href="{{ url_for('transactions', page=page_num) }}">{{ page_num }}</a>
+            {% endif %}
+          {% else %}
+            ...
+          {% endif %}
+        {% endfor %}
+
+
+        {% if pagination.has_next %}
+          <a href="{{ url_for('transactions', page=pagination.next_num) }}">Next &raquo;</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function viewTransaction(id) {
+      alert(`Viewing details for ${id}`);
+    }
+  </script>
+</body>
+</html>
+
+
+

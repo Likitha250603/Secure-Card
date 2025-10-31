@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureCard - Reports</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    header {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--gray-600);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--gray-100);
+      color: var(--primary);
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      color: var(--gray-800);
+    }
+
+    form {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--gray-700);
+    }
+
+    input,
+    select {
+      padding: 0.75rem;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .result {
+      margin-top: 1.5rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .alert {
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .alert.success {
+      background: #d1fae5;
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .alert.error {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* Table styling for results */
+    #reportResults table {
+      width: 100%;
+      margin-top: 2rem;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    #reportResults th, #reportResults td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray-200);
+      text-align: left;
+    }
+    #reportResults th {
+      background: var(--gray-50);
+      color: var(--gray-800);
+      font-weight: 700;
+    }
+    #reportResults tr:last-child td {
+      border-bottom: none;
+    }
+    #reportResults td {
+      color: var(--gray-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <img src="{{ url_for('static', filename='image.jpg') }}" alt="SecureCard Logo" class="logo-icon" />
+        <div class="logo-text">SecureCard</div>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Dashboard</a>
+        <a href="/transactions" class="nav-link">Transactions</a>
+        <a href="/reports" class="nav-link active">Reports</a>
+        <a href="/login" class="nav-link">Login</a>
+      </nav>
+    </header>
+
+    <div class="card">
+      <h2>Generate Transaction Report</h2>
+      <form id="reportForm">
+        <div class="form-group">
+          <label for="startDate">Start Date</label>
+          <input type="date" id="startDate" name="startDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date</label>
+          <input type="date" id="endDate" name="endDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reportType">Report Type</label>
+          <select id="reportType" name="reportType" required>
+            <option value="">Select type</option>
+            <option value="all">All Transactions</option>
+            <option value="fraud">Fraudulent Only</option>
+            <option value="legitimate">Legitimate Only</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">Generate Report</button>
+      </form>
+
+      <div class="result" id="reportMessage"></div>
+      <div id="reportResults"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        reportType: document.getElementById('reportType').value
+      };
+
+      const resultDiv = document.getElementById('reportMessage');
+      const resultsDiv = document.getElementById('reportResults');
+      resultDiv.textContent = '';
+      resultDiv.className = 'result';
+      resultsDiv.innerHTML = '';
+
+      try {
+        // Fetch JSON data from Flask API
+        const response = await fetch('/api/reports/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch report');
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.transactions) || data.transactions.length === 0) {
+          resultDiv.classList.add('alert', 'error');
+          resultDiv.textContent = 'No records found for your criteria.';
+          return;
+        }
+
+        // Build and show table
+        let table = `<table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Merchant Category</th>
+              <th>Status</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead><tbody>`;
+        for (const txn of data.transactions) {
+          table += `<tr>
+            <td>${txn.id}</td>
+            <td>${txn.amount}</td>
+            <td>${txn.transactiontype}</td>
+            <td>${txn.location}</td>
+            <td>${txn.merchantcategory}</td>
+            <td>${txn.status}</td>
+            <td>${txn.timestamp}</td>
+          </tr>`;
+        }
+        table += '</tbody></table>';
+        resultsDiv.innerHTML = table;
+
+        resultDiv.classList.add('alert', 'success');
+        resultDiv.textContent = 'Report generated successfully.';
+
+      } catch (err) {
+        resultDiv.classList.add('alert', 'error');
+        resultDiv.textContent = 'Error generating report. Please try again.';
+      }
+    });
+  </script>
+</body>
+</html>
+
